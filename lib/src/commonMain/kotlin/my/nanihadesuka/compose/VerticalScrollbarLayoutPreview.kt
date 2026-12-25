@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,9 +21,9 @@ import my.nanihadesuka.compose.foundation.VerticalScrollbarLayout
 private fun VerticalScrollbarLayoutPreview() {
     Box {
         VerticalScrollbarLayout(
-            thumbSizeNormalized = 0.2f,
-            thumbOffsetNormalized = 0.4f,
-            thumbIsSelected = true,
+            thumbSizeNormalized = remember { mutableStateOf(0.2f) },
+            thumbOffsetNormalized = remember { mutableStateOf(0.4f) },
+            thumbIsSelected = remember { mutableStateOf(true) },
             settings = ScrollbarLayoutSettings(
                 durationAnimationMillis = 500,
                 hideDelayMillis = 400,
@@ -36,7 +38,7 @@ private fun VerticalScrollbarLayoutPreview() {
                 hideDisplacement = 14.dp,
             ),
             draggableModifier = Modifier,
-            thumbIsInAction = true,
+            thumbIsInAction = remember { mutableStateOf(true) },
             indicator = {
                 BasicText(
                     text = "I'm groot",

@@ -21,17 +21,17 @@ import my.nanihadesuka.compose.ScrollbarSelectionActionable
 
 @Composable
 internal fun rememberScrollbarLayoutState(
-    thumbIsInAction: Boolean,
-    thumbIsSelected: Boolean,
+    thumbIsInAction: State<Boolean>,
+    thumbIsSelected: State<Boolean>,
     settings: ScrollbarLayoutSettings,
 ): ScrollbarLayoutState {
     val settingsUpdated by rememberUpdatedState(settings)
-    val thumbIsInActionUpdated by rememberUpdatedState(thumbIsInAction)
+    val thumbIsInActionUpdated by rememberUpdatedState(thumbIsInAction.value)
 
-    val isInActionSelectable = remember { mutableStateOf(thumbIsInAction) }
+    val isInActionSelectable = remember { mutableStateOf(thumbIsInActionUpdated) }
 
-    LaunchedEffect(thumbIsInAction) {
-        if (thumbIsInAction) {
+    LaunchedEffect(thumbIsInActionUpdated) {
+        if (thumbIsInActionUpdated) {
             isInActionSelectable.value = true
         } else {
             delay(timeMillis = settingsUpdated.durationAnimationMillis.toLong() + settingsUpdated.hideDelayMillis.toLong())
@@ -49,7 +49,7 @@ internal fun rememberScrollbarLayoutState(
     }
 
     val thumbColor = animateColorAsState(
-        targetValue = if (thumbIsSelected) settingsUpdated.thumbSelectedColor else settingsUpdated.thumbUnselectedColor,
+        targetValue = if (thumbIsSelected.value) settingsUpdated.thumbSelectedColor else settingsUpdated.thumbUnselectedColor,
         animationSpec = tween(durationMillis = 50),
         label = "scrollbar thumb color value"
     )

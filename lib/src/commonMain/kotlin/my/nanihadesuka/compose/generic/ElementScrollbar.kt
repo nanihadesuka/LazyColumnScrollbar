@@ -44,10 +44,10 @@ internal fun <IndicatorValue> ElementScrollbar(
 
         ScrollbarLayout(
             orientation = orientation,
-            thumbSizeNormalized = stateController.thumbSizeNormalized.value,
-            thumbOffsetNormalized = stateController.thumbOffsetNormalized.value,
-            thumbIsInAction = stateController.thumbIsInAction.value,
-            thumbIsSelected = stateController.isSelected.value,
+            thumbSizeNormalized = stateController.thumbSizeNormalized,
+            thumbOffsetNormalized = stateController.thumbOffsetNormalized,
+            thumbIsInAction = stateController.thumbIsInAction,
+            thumbIsSelected = stateController.isSelected,
             settings = layoutSettings,
             indicator = indicatorContent?.let {
                 { it(stateController.indicatorValue(), stateController.isSelected.value) }
