@@ -58,7 +58,7 @@ internal fun VerticalScrollbarLayout(
                         .testTag(TestTagsScrollbar.scrollbarIndicator)
                         .graphicsLayer { alpha = state.hideAlpha.value }
                 ) {
-                    indicator()
+                    ScrollbarIndicator(indicator)
                 }
             }
             Box(

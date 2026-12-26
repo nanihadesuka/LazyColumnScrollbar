@@ -33,6 +33,7 @@ internal fun HorizontalScrollbarLayout(
         thumbIsSelected = thumbIsSelected,
         settings = settings,
     )
+
     Layout(
         modifier = modifier.testTag(TestTagsScrollbar.container),
         content = {
@@ -57,7 +58,7 @@ internal fun HorizontalScrollbarLayout(
                         .testTag(TestTagsScrollbar.scrollbarIndicator)
                         .graphicsLayer { alpha = state.hideAlpha.value }
                 ) {
-                    indicator()
+                    ScrollbarIndicator(indicator)
                 }
             }
             Box(
