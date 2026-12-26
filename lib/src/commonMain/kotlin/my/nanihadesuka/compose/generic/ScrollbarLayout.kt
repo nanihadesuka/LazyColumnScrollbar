@@ -2,6 +2,7 @@ package my.nanihadesuka.compose.generic
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import my.nanihadesuka.compose.foundation.HorizontalScrollbarLayout
 import my.nanihadesuka.compose.foundation.ScrollbarLayoutSettings
@@ -10,10 +11,10 @@ import my.nanihadesuka.compose.foundation.VerticalScrollbarLayout
 @Composable
 internal fun ScrollbarLayout(
     orientation: Orientation,
-    thumbSizeNormalized: Float,
-    thumbOffsetNormalized: Float,
-    thumbIsInAction: Boolean,
-    thumbIsSelected: Boolean,
+    thumbSizeNormalized: State<Float>,
+    thumbOffsetNormalized: State<Float>,
+    thumbIsInAction: State<Boolean>,
+    thumbIsSelected: State<Boolean>,
     settings: ScrollbarLayoutSettings,
     draggableModifier: Modifier,
     indicator: (@Composable () -> Unit)?,

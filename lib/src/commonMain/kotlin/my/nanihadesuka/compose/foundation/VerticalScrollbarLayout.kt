@@ -1,26 +1,28 @@
 package my.nanihadesuka.compose.foundation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import my.nanihadesuka.compose.ScrollbarLayoutSide
 import my.nanihadesuka.compose.TestTagsScrollbar
+import kotlin.math.roundToInt
 
 @Composable
 internal fun VerticalScrollbarLayout(
-    thumbSizeNormalized: Float,
-    thumbOffsetNormalized: Float,
-    thumbIsInAction: Boolean,
-    thumbIsSelected: Boolean,
+    thumbSizeNormalized: State<Float>,
+    thumbOffsetNormalized: State<Float>,
+    thumbIsInAction: State<Boolean>,
+    thumbIsSelected: State<Boolean>,
     settings: ScrollbarLayoutSettings,
     draggableModifier: Modifier,
     indicator: (@Composable () -> Unit)?,
@@ -37,15 +39,16 @@ internal fun VerticalScrollbarLayout(
         content = {
             Box(
                 modifier = Modifier
-                    .fillMaxHeight(thumbSizeNormalized)
                     .padding(
                         start = if (settings.side == ScrollbarLayoutSide.Start) settings.scrollbarPadding else 0.dp,
                         end = if (settings.side == ScrollbarLayoutSide.End) settings.scrollbarPadding else 0.dp,
                     )
-                    .alpha(state.hideAlpha.value)
-                    .clip(settings.thumbShape)
                     .width(settings.thumbThickness)
-                    .background(state.thumbColor.value)
+                    .graphicsLayer { alpha = state.hideAlpha.value }
+                    .clip(settings.thumbShape)
+                    .drawBehind {
+                        drawRect(state.thumbColor.value)
+                    }
                     .testTag(TestTagsScrollbar.scrollbarThumb)
             )
             when (indicator) {
@@ -53,9 +56,9 @@ internal fun VerticalScrollbarLayout(
                 else -> Box(
                     Modifier
                         .testTag(TestTagsScrollbar.scrollbarIndicator)
-                        .alpha(state.hideAlpha.value)
+                        .graphicsLayer { alpha = state.hideAlpha.value }
                 ) {
-                    indicator()
+                    ScrollbarIndicator(indicator)
                 }
             }
             Box(
@@ -67,14 +70,15 @@ internal fun VerticalScrollbarLayout(
             )
         },
         measurePolicy = { measurables, constraints ->
-            val placeables = measurables.map { it.measure(constraints) }
+            val thumbHeight = (constraints.maxHeight * thumbSizeNormalized.value).roundToInt()
+                .coerceIn(constraints.minHeight, constraints.maxHeight)
+            val thumbConstraints = constraints.copy(minHeight = thumbHeight, maxHeight = thumbHeight)
+            val placeableThumb = measurables[0].measure(thumbConstraints)
+            val placeableIndicator = measurables[1].measure(constraints)
+            val placeableScrollbarArea = measurables[2].measure(constraints)
 
             layout(constraints.maxWidth, constraints.maxHeight) {
-                val placeableThumb = placeables[0]
-                val placeableIndicator = placeables[1]
-                val placeableScrollbarArea = placeables[2]
-
-                val offset = (constraints.maxHeight.toFloat() * thumbOffsetNormalized).toInt()
+                val offset = (constraints.maxHeight.toFloat() * thumbOffsetNormalized.value).toInt()
 
                 val hideDisplacementPx = when (settings.side) {
                     ScrollbarLayoutSide.Start -> -state.hideDisplacement.value.roundToPx()
